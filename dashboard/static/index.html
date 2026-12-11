@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantling · Paper Trading</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/theme-desk.css">
+</head>
+<body>
+<aside class="rail" id="rail">
+  <div class="brand"><span class="logo" id="logo" aria-hidden="true"></span><span id="brand-name">Quantling</span></div>
+  <div class="rail-mode"><span class="tag">Paper trading</span> <span id="live-tag" class="tag live-tag" hidden></span></div>
+  <nav aria-label="Pages">
+    <button data-tab="home" data-only="memecoin">Today <span class="nav-n" id="nav-need"></span></button>
+    <button data-tab="overview" data-only="crypto" class="active">Overview</button>
+    <p class="rail-g" data-only="memecoin">Money</p>
+    <button data-tab="pnl" data-only="memecoin">P/L by desk</button>
+    <button data-tab="positions" data-only="memecoin">Open positions <span class="nav-n" id="nav-op"></span></button>
+    <button data-tab="trades">Trades</button>
+    <p class="rail-g">Strategies</p>
+    <button data-tab="ladder" data-only="memecoin">Ladder</button>
+    <button data-tab="newbies" data-only="memecoin">Newbies <span class="nav-n" id="nav-nb"></span></button>
+    <button data-tab="candidates" data-only="memecoin">Candidates <span class="nav-n" id="nav-pc"></span></button>
+    <button data-tab="leaders">Leaderboard</button>
+    <button data-tab="desk" data-only="crypto">lab-4</button>
+    <p class="rail-g">Market</p>
+    <button data-tab="tokens">Tokens</button>
+    <p class="rail-g" data-only="memecoin">Going live</p>
+    <button data-tab="live">Live wallet</button>
+    <button data-tab="migrate" data-only="memecoin">Migrating</button>
+    <p class="rail-g">System</p>
+    <button data-tab="control" data-only="memecoin">Controls</button>
+    <button data-tab="brain">Brain</button>
+  </nav>
+  <div class="rail-foot">
+    <div id="cur-toggle" class="cur-toggle" hidden title="Show profits in SOL or in US dollars (at today's SOL price)">
+      <button data-cur="native">SOL</button><button data-cur="usd">USD</button></div>
+    <div id="mode-toggle" class="mode-toggle" hidden>
+      <span class="thumb"></span>
+      <button data-mode="memecoin"><i>◎</i>Memecoins</button>
+      <button data-mode="crypto"><i>₿</i>Crypto</button>
+    </div>
+    <div id="conn" class="conn">connecting…</div>
+  </div>
+</aside>
+
+<main>
+  <div class="page-h" id="page-h"><h1 id="page-t"></h1><p id="page-d"></p></div>
+  <!-- TODAY (memecoins): the landing page. What the bot made, what needs the owner, what it holds. -->
+  <section id="tab-home" class="tab home">
+    <div class="hm-hero">
+      <div class="hm-num"><span id="hm-today" class="hm-big">–</span><span class="hm-unit" id="hm-unit">SOL</span></div>
+      <p id="hm-line" class="hm-line">Loading today's numbers…</p>
+      <dl class="hm-facts" id="hm-facts"></dl>
+    </div>
+    <div class="hm-grid">
+      <div class="card hm-need"><div class="card-h"><h2>Needs you</h2></div><div id="hm-need"></div></div>
+      <div class="card hm-ladder"><div class="card-h"><h2>Strategy ladder</h2><a href="#ladder" data-go="ladder">See all</a></div><div id="hm-ladder"></div></div>
+      <div class="card hm-pos"><div class="card-h"><h2>Holding now</h2><a href="#positions" data-go="positions">All positions</a></div><div id="hm-pos"></div></div>
+      <div class="card hm-closed"><div class="card-h"><h2>Just closed</h2><a href="#trades" data-go="trades">All trades</a></div><div id="hm-closed"></div></div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW: KPIs + live diagram + trading floor + equity + activity -->
+  <!-- CONTROL CENTRE (memecoins): everything at a glance + paper-only controls. One /api/control call. -->
+  <section id="tab-control" class="tab cc">
+    <div class="cc-strip" id="cc-strip"></div>
+    <div class="cc-grid">
+      <div id="cc-floor-slot"></div>
+      <div class="card cc-equity"><div class="card-h"><h2>Paper equity</h2><span class="muted" id="cc-eq-sub"></span></div>
+        <div class="cc-eq-row"><div><b id="cc-eq" class="cc-big">–</b><div id="cc-pnl" class="cc-pnl"></div></div><svg id="cc-curve" viewBox="0 0 300 80" preserveAspectRatio="none"></svg></div></div>
+      <div class="card cc-pipe"><div class="card-h"><h2>Strategy pipeline</h2><span class="muted">last 24 h</span></div>
+        <div id="cc-funnel" class="cc-funnel" data-go="newbies"></div><div id="cc-await"></div></div>
+      <div class="card cc-ctrl"><div class="card-h"><h2>Controls</h2><span class="muted">paper only · every action is confirmed and logged</span></div>
+        <div id="cc-ctrl"></div></div>
+      <div id="cc-feed-slot"></div>
+      <div class="card cc-learn" data-go="brain"><div class="card-h"><h2>Learning</h2><span class="muted" id="cc-learn-sub"></span></div><div id="cc-learn"></div></div>
+      <div class="card cc-market"><div class="card-h"><h2>Market pulse</h2><span class="muted">new tokens per 15 min · last 6 h</span></div><div id="cc-market"></div></div>
+      <div id="cc-ops-slot"></div>
+      <div class="card cc-sys"><div class="card-h"><h2>Systems</h2><span class="muted" id="cc-sys-sub"></span></div><div id="cc-sys" class="cc-sys-grid"></div></div>
+    </div>
+    <div id="cc-modal" class="cc-modal" hidden><div class="cc-modal-box"><h3 id="cc-modal-t"></h3><p id="cc-modal-p" class="muted"></p>
+      <div class="cc-modal-b"><button id="cc-no">Cancel</button><button id="cc-yes" class="cc-primary">Confirm</button></div></div></div>
+  </section>
+
+  <!-- P/L by desk (memecoins): the Overview chart, full width (moved here from the home tab) -->
+  <section id="tab-pnl" class="tab pnl-tab"></section>
+
+  <section id="tab-overview" class="tab active dash">
+    <div class="dash-main">
+      <div class="kpis">
+        <div class="kpi"><label>Paper equity</label><b id="k-equity">–</b><small id="k-equity-sub"></small></div>
+        <div class="kpi"><label>Profit / loss</label><b id="k-pnl">–</b><small id="k-pnl-sub"></small></div>
+        <div class="kpi"><label>Open positions</label><b id="k-open">–</b><small>across all strategies</small></div>
+        <div class="kpi"><label>Tokens scanned</label><b id="k-tokens">–</b><small id="k-tokens-sub"></small></div>
+      </div>
+      <div id="guard" class="guard"></div>
+      <div class="card diagram-card ops-card">
+        <div class="card-h"><h2>Live operations</h2><span class="muted">pipeline counts are for the last 5 minutes · dots are live events</span></div>
+        <svg id="diagram" viewBox="0 0 1300 336" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="floor-sec" id="floor-sec">
+        <div class="card-h floor-h"><h2><span class="floor-icon">⇣</span>Trading floor <span id="floor-open" class="floor-open"></span></h2><span class="muted" id="floor-hint">bar runs from stop loss (left) to take profit (right)</span></div>
+        <div class="tape"><div id="tape-inner" class="tape-inner"></div></div>
+        <div id="desks" class="desks"></div>
+        <div id="cfloor" class="cfloor" hidden>
+          <div id="heatmap" class="heatmap"></div>
+          <div class="blotter-wrap"><table id="blotter" class="blotter"></table></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-side">
+      <div class="card eq-card">
+        <div class="card-h"><h2>Profit / loss by desk</h2>
+          <select id="eq-range"><option value="120">2 h</option><option value="720">12 h</option><option value="1440" selected>24 h</option><option value="10080">7 days</option><option value="525600">All</option></select>
+        </div>
+        <div id="eq-chart" class="chart"></div>
+        <div id="eq-legend" class="legend"></div>
+      </div>
+      <div class="card feed-card">
+        <div class="card-h"><h2>Live activity</h2><label class="muted feed-pause"><input type="checkbox" id="feed-pause"> <span id="feed-pause-l">pause</span></label></div>
+        <div class="feed-bar">
+          <div class="seg" id="feed-view"><button data-v="key" title="Trades and the system's own decisions">Key</button><button data-v="trades">Trades</button><button data-v="signals" title="Every buy signal and every blocked buy">Signals</button><button data-v="all">All</button></div>
+          <input id="feed-q" type="search" placeholder="Search coin" autocomplete="off">
+        </div>
+        <div id="feed-stats" class="feed-stats"></div>
+        <ul id="feed"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRADES -->
+  <section id="tab-trades" class="tab">
+    <div class="card">
+      <div class="card-h"><h2>Paper trades</h2><span class="muted">every desk · honest = P/L minus the measured real-fill cost</span>
+        <span class="tr-filters"><select id="trade-desks"><option value="all">All desks</option><option value="main">Main + lab desks</option><option value="newbie">Newbie + candidate desks</option></select>
+        <select id="trade-filter"><option value="all">Open + closed</option><option value="open">Open</option><option value="closed">Closed</option></select></span>
+      </div>
+      <table id="trade-table"><thead><tr><th>Time</th><th>Strategy</th><th>Token</th><th>Status</th><th>Size</th><th title="expected value of the buy when it was made: win odds x average win - loss odds x average loss - costs">EV</th><th>Return</th><th id="th-pnl">P/L (SOL)</th><th id="th-honest" class="num">Honest</th><th>Exit reason</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- TOKENS -->
+  <section id="tab-tokens" class="tab">
+    <div class="card">
+      <div class="card-h"><h2>Recently discovered tokens</h2></div>
+      <table id="token-table"><thead><tr><th>Seen</th><th>Symbol</th><th>Source</th><th>Liquidity</th><th>Volume 5m</th><th>Result</th><th>Why</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD: every desk ranked + live-readiness score (indicator only) -->
+  <section id="tab-leaders" class="tab">
+    <div class="card">
+      <div class="card-h"><h2>Strategy leaderboard</h2>
+        <span class="lb-period"><button data-p="24h">24h</button><button data-p="7d">7d</button><button data-p="all" class="active">All</button></span>
+        <span class="muted">click a column to sort · hover a readiness score for its breakdown · readiness is an indicator only: the bot stays paper-only</span></div>
+      <div id="lb-table"></div>
+    </div>
+    <details class="card" id="rt-card"><summary><b>Retired strategies</b> <span class="muted" id="rt-sum"></span></summary><div id="rt-list"></div></details>
+    <div class="card" id="lv-link-card"><div class="card-h"><h2>Live vs paper</h2><span class="muted">moved to its own tab: <a href="#live" onclick="document.querySelector('nav button[data-tab=live]').click();return false">open Live →</a></span></div></div>
+  </section>
+
+  <!-- NEWBIE GRADUATE (memecoins): strategies that passed every research check, 12 h on a paper desk -->
+  <section id="tab-newbies" class="tab">
+    <div class="card"><div class="card-h"><h2>Newbie Graduates</h2>
+      <span class="muted" id="nb-sub">strategies that passed every research check · each trades on its own paper desk for 12 h, then waits for your decision · paper only</span></div>
+      <div id="nb-list" class="gr-grid"></div></div>
+    <div class="card"><div class="card-h"><h2>Research</h2><span class="muted" id="rs2-sub"></span></div>
+      <div id="rs2-head" class="gr-head"></div>
+      <div id="rs2-list" class="tscroll"></div></div>
+    <details class="card" id="nb-dropped-card"><summary><b>Dropped for good</b> <span class="muted" id="nb-dropped-sum"></span></summary><div id="nb-dropped"></div></details>
+  </section>
+
+  <!-- PROMISING CANDIDATES (memecoins): newbies you promoted, each on its own ongoing paper desk -->
+  <section id="tab-candidates" class="tab">
+    <div class="card"><div class="card-h"><h2>Promising Candidates</h2>
+      <span class="muted">hand-picked from the newbies · each has its own ongoing paper desk (no lifespan) · paper only, never live</span></div>
+      <div id="pc-list" class="gr-grid"></div></div>
+    <details class="card" id="pc-retired-card"><summary><b>Retired candidates</b> <span class="muted" id="pc-retired-sum"></span></summary><div id="pc-retired"></div></details>
+  </section>
+
+  <!-- STRATEGIES (memecoins): one ladder, every strategy and the stage it is on -->
+  <section id="tab-ladder" class="tab">
+    <div class="card"><div class="card-h"><h2>Strategy ladder</h2>
+      <span class="muted">every idea climbs the same steps: research checks → newbie desk (12 h) → your Promote → candidate desk → lab desk in the main trader → live only by your choice</span></div>
+      <div id="ld-steps" class="ld-steps"></div>
+      <div class="ld-filter" id="ld-filter"></div>
+      <div class="tbl-wrap"><table class="tbl" id="ld-table"><thead><tr><th>Strategy</th><th>Stage</th><th>Desk</th><th>Trades</th><th>Win</th><th>P/L</th><th>Honest</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- OPEN POSITIONS (memecoins): every open position on every desk (main, lab, copy, newbie nb-*, candidate pc-*) -->
+  <section id="tab-positions" class="tab">
+    <div class="card"><div class="card-h"><h2>Open positions</h2>
+      <span class="muted" id="op-sub">every desk · Sell closes a position through its desk's normal exit (paper fill, or a real dryrun quote for dryrun desks) · never live</span></div>
+      <div id="op-sum" class="op-sum"></div>
+      <div class="op-filter" id="op-filter"></div>
+      <div class="tscroll"><table class="op-table"><thead><tr><th>Desk</th><th>Coin</th><th>Mode</th><th>Opened</th><th>Held</th>
+        <th class="num">Stake</th><th class="num">Entry</th><th class="num">Last</th><th class="num">Unrealized</th><th class="num">Honest</th><th class="num">Target / stop</th><th></th></tr></thead>
+        <tbody id="op-rows"></tbody></table></div>
+      <p class="muted" id="op-empty" hidden>No open positions right now.</p></div>
+    <div class="card"><div class="card-h"><h2>Realized P/L</h2><span class="muted">closed trades on every desk, after fees · paper</span></div>
+      <div id="op-real" class="op-sum"></div>
+      <div class="tscroll"><table class="op-table"><thead><tr><th>Closed</th><th>Desk</th><th>Coin</th><th>Reason</th><th>Held</th>
+        <th class="num">Stake</th><th class="num">Realized</th><th class="num">Honest</th></tr></thead><tbody id="op-closed"></tbody></table></div></div>
+    <div id="op-modal" class="cc-modal" hidden><div class="cc-modal-box"><h3 id="op-modal-t"></h3><p id="op-modal-p" class="muted"></p>
+      <label id="op-limit-row" class="op-limit" hidden>Limit price (sell at this or better) <input id="op-limit" type="number" step="any" min="0"></label>
+      <div class="cc-modal-b"><button id="op-no">Cancel</button><button id="op-yes" class="cc-primary cc-danger">Sell</button></div></div></div>
+  </section>
+
+  <!-- LIVE: the real wallet, live limits, live orders, and live vs paper -->
+  <section id="tab-live" class="tab">
+    <div class="card pnl-card" id="pnl-card">
+      <div class="pnl-top"><div><div class="pnl-label">Live P/L <span class="muted">· realized + open positions at real sell quotes</span></div>
+        <div class="pnl-big" id="pnl-big">–</div><div class="pnl-usd" id="pnl-usd"></div></div>
+        <svg id="pnl-spark" class="pnl-spark" viewBox="0 0 240 64" preserveAspectRatio="none"></svg></div>
+      <div class="pnl-grid" id="pnl-grid"></div>
+      <div class="pnl-desks" id="pnl-desks"></div>
+    </div>
+    <div class="card lv-head">
+      <div class="lv-row">
+        <div><span id="lv-mode" class="pill dryrun">LIVE OFF</span> <span id="lv-exec" class="muted"></span></div>
+        <span class="ex-btns"><button id="lv-kill" class="ex-btn">Kill switch</button><button id="lv-flat" class="ex-btn">Flatten</button></span>
+      </div>
+      <div id="lv-wallet" class="lv-wallet"></div>
+      <div id="lv-reasons"></div>
+    </div>
+    <div class="kpis" id="lv-kpis"></div>
+    <div class="card" id="ops-card"><div class="card-h"><h2>Live operations</h2>
+      <span class="muted"><span class="ops-key live">● live</span> <span class="ops-key dryrun">● dryrun</span> · today's counts per stage · hover a number for reasons</span></div>
+      <div id="ops-pipe" class="ops-pipe"></div>
+      <div class="ops-feed-h"><b>Feed</b> <span class="muted">signals, skips, quotes, fills, exits, halts, activations</span></div>
+      <div id="ops-feed" class="ops-feed"></div></div>
+    <div class="card"><div class="card-h"><h2>Desks</h2><span class="muted">only strategies scoring ≥ 60 may go live · activate or withdraw on the <a href="#migrate" onclick="document.querySelector('nav button[data-tab=migrate]').click();return false">Migrating</a> tab</span></div><div id="lv-desks"></div></div>
+    <div class="card"><div class="card-h"><h2>Live limits · today</h2></div><div id="lv-limits" class="lv-limits"></div></div>
+    <div class="card"><div class="card-h"><h2>Speed · RPC · checks</h2><span class="muted">last 24 h · entry checks and early exits run on real Jupiter quotes</span></div><div id="lv-perf" class="lv-limits"></div></div>
+    <div class="card"><div class="card-h"><h2>Open live positions</h2><span class="muted">value from the paper twin's last price</span></div><div id="lv-pos"></div></div>
+    <div class="card"><div class="card-h"><h2>Live orders</h2><span class="muted">real transactions, newest first (test swaps included)</span></div><div id="lv-orders"></div></div>
+    <div class="card" id="ex-card">
+      <div class="card-h"><h2>Live vs paper <span id="ex-badge" class="pill">dryrun</span></h2>
+        <span class="ex-btns" hidden><button id="ex-kill" class="ex-btn">Kill switch</button><button id="ex-flat" class="ex-btn">Flatten</button></span>
+        <span class="muted">dryrun desks: every paper entry/exit re-priced with a real Jupiter quote at live size (quote only, nothing is signed or sent)</span></div>
+      <div id="ex-live"></div>
+      <div id="ex-state"></div>
+      <div id="ex-table"></div>
+      <div id="ex-recent"></div>
+    </div>
+  </section>
+
+  <!-- MIGRATING (memecoins): desks ready for real money, activate / withdraw, the shared live limits -->
+  <section id="tab-migrate" class="tab">
+    <div class="card"><div class="card-h"><h2>Migrating to live</h2><span class="muted" id="mg-sub"></span></div>
+      <div id="mg-banner"></div>
+      <div id="mg-list" class="tscroll"></div></div>
+    <div class="card mg-almost"><div class="card-h"><h2>Almost there</h2><span class="muted" id="mg-almost-sub"></span></div><div id="mg-almost" class="tscroll"></div></div>
+    <div class="card"><div class="card-h"><h2>Shared live limits</h2><span class="muted">one budget for every live desk together</span></div><div id="mg-limits" class="lv-limits"></div></div>
+    <div class="card"><div class="card-h"><h2>Activate / withdraw log</h2><span class="muted">every change is also pushed to your phone</span></div><div id="mg-log"></div></div>
+  </section>
+  <div id="mg-modal" class="mg-modal" hidden><div class="mg-box">
+    <h3 id="mg-m-title"></h3><div id="mg-m-body" class="mg-m-body"></div>
+    <input id="mg-m-input" autocomplete="off" spellcheck="false">
+    <div id="mg-m-err" class="neg"></div>
+    <div class="mg-m-btns" id="mg-m-btns"></div>
+  </div></div>
+
+  <!-- STRATEGY: one desk in full (lab-4 by default; click a desk on the Leaderboard to open it here) -->
+  <section id="tab-desk" class="tab">
+    <div class="card"><div class="card-h"><h2 id="dk-title">lab-4</h2>
+      <select id="dk-pick"></select><span class="muted">everything about one strategy · paper trading only</span></div>
+      <div id="dk-head"></div></div>
+    <div class="dk-grid">
+      <div class="card"><div class="card-h"><h2>Where it came from</h2></div><div id="dk-origin"></div></div>
+      <div class="card"><div class="card-h"><h2>Settings and exits</h2></div><div id="dk-exits"></div></div>
+      <div class="card"><div class="card-h"><h2>Live readiness</h2><span class="muted">indicator only: switches nothing on</span></div><div id="dk-ready"></div></div>
+      <div class="card"><div class="card-h"><h2>Standing</h2></div><div id="dk-stand"></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Equity</h2><span class="muted">cumulative P/L: paper (solid) and re-priced with real-world fills (dashed)</span></div><div id="dk-equity"></div></div>
+    <div class="dk-grid">
+      <div class="card"><div class="card-h"><h2>Return per trade</h2></div><div id="dk-dist"></div></div>
+      <div class="card"><div class="card-h"><h2>How trades ended</h2></div><div id="dk-reasons"></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Open positions</h2></div><div id="dk-open"></div></div>
+    <div class="card"><div class="card-h"><h2>Buys it didn't make</h2><span class="muted">followed as shadow trades, by what blocked them</span></div><div id="dk-blocked"></div></div>
+    <div class="card"><div class="card-h"><h2>Every trade</h2></div><div id="dk-trades" class="dk-scroll"></div></div>
+  </section>
+
+  <!-- BRAIN: the whole learning pipeline on one page -->
+  <section id="tab-brain" class="tab">
+    <div id="b-flow" class="b-flow"></div>
+    <!-- self-learning (was the Learning tab): rug model + research budget, fed by trades, shadow trades and tracker coins -->
+    <div class="card" data-only="memecoin" id="ln-card"><div class="card-h"><h2>Rug model &amp; research budget</h2>
+      <span class="muted">learns from every closed paper and shadow trade and every coin the tracker followed to an outcome · its score feeds research ideas and the meta-brain · paper only</span></div>
+      <div id="ln-kpis" class="ln-kpis"></div>
+      <div class="ln-grid">
+        <div class="card"><div class="card-h"><h2>Research budget</h2><span class="muted">Thompson sampling: share of new ideas each arm gets now</span></div><div id="ln-alloc"></div></div>
+        <div class="card"><div class="card-h"><h2>Rug model</h2><span class="muted">strongest features · predicted vs actual rug rate on our trades</span></div><div id="ln-model"></div></div>
+        <div class="card"><div class="card-h"><h2>Model versions</h2><span class="muted">promoted only if it beats the active model on trades it has never seen</span></div><div id="ln-versions" class="ln-scroll"></div></div>
+        <div class="card"><div class="card-h"><h2>Real-price charges</h2><span class="muted">re-estimated each research run from dryrun quotes</span></div><div id="ln-charges"></div></div>
+      </div></div>
+    <div class="card">
+      <div class="card-h"><h2>Desk leaderboard</h2><span class="muted">every desk trading now · live results, bet size, and what blocked buys would have made</span></div>
+      <div id="b-desks"></div>
+    </div>
+    <div class="b-grid">
+      <div class="card">
+        <div class="card-h"><h2>Blocked buys: were the blocks right?</h2><span class="muted">shadow trades follow every buy a cap or brain stopped</span></div>
+        <div id="b-blocks"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Are the brains helping?</h2><span class="muted">each input checked against how trades really ended</span></div>
+        <div id="b-brains"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Expected value &amp; learned exits</h2><span class="muted">every buy is scored before it happens; each desk learns its own exits from its trades</span></div>
+      <div id="b-ev"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Journal: last 24 hours</h2><span class="muted">what today's trades teach, biggest money first · pushed to your phone at 23:00</span></div>
+      <div id="b-journal"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Learning log</h2><span class="muted">what the system changed about itself</span></div>
+      <div id="b-log"></div>
+    </div>
+    <h3 class="b-more">Deep dives <span class="muted">click to open</span></h3>
+    <details class="bsec" data-sec="tuning">
+      <summary><b>Self-tuning</b><span class="muted">settings tuned on recent data, capital per desk, the meta-brain</span><span class="bsec-k" id="bk-tuning"></span></summary>
+      <div class="bsec-body">
+    <div class="card">
+      <div class="card-h"><h2>Meta-brain</h2><span class="muted" id="meta-sub">weighs the news / smart money, time machine, desk form and regime, and learns which to trust</span></div>
+      <div id="meta"></div>
+    </div>
+    <div class="learn-top">
+      <div class="card">
+        <div class="card-h"><h2>Capital allocation</h2><span class="muted">position size per desk, from its last live trades</span></div>
+        <div id="alloc"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 id="side-h">How settings go live</h2><span class="muted" id="side-sub"></span></div>
+        <div id="side"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Live scorecard</h2><span class="muted">every version of settings that went live, and how it has traded since</span></div>
+      <div id="ledger"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Tuning runs</h2><span class="muted">bars: score per time slice. Left = tuning slices, right of the line = unseen slices. Grey = current settings</span></div>
+      <div id="tuning"></div>
+    </div>
+  </div>
+    </details>
+    <details class="bsec" data-sec="research">
+      <summary><b>Research lab</b><span class="muted">new strategy ideas: backtest → forward test → live lab desk</span><span class="bsec-k" id="bk-research"></span></summary>
+      <div class="bsec-body">
+    <div class="kpis" id="r-kpis"></div>
+    <div class="learn-top">
+      <div class="card">
+        <div class="card-h"><h2>What the brain noticed</h2><span class="muted">market conditions at entry that separated winning trades from losing ones</span></div>
+        <div id="r-findings"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>How an idea earns a desk</h2><span class="muted" id="r-last"></span></div>
+        <div id="r-funnel"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Ideas in the lab</h2><span class="muted">new strategies and filters for existing desks, and how far each has got</span></div>
+      <div id="r-ideas"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Closest misses</h2><span class="muted">the best ideas that failed, kept so the brain can refine them</span></div>
+      <div id="r-misses"></div>
+    </div>
+  </div>
+    </details>
+    <details class="bsec" data-sec="tm">
+      <summary><b>Time machine</b><span class="muted">replays each planned buy thousands of times on the coin's own past</span><span class="bsec-k" id="bk-tm"></span></summary>
+      <div class="bsec-body">
+    <div id="tm-now" class="nb-now"></div>
+    <div class="tm-top">
+      <div class="card">
+        <div class="card-h"><h2 id="tm-fan-h">Replay fan</h2><span class="muted" id="tm-fan-sub">pick a position or a plan below</span></div>
+        <svg id="tm-fan" class="tm-fan" preserveAspectRatio="none"></svg>
+        <div id="tm-fan-odds"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Open positions: odds from here</h2><span class="muted">re-checked every minute from the current price</span></div>
+        <div id="tm-live"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Every plan the desks wanted to buy</h2><span class="muted">odds before the buy, what the bot did, and how it really ended</span></div>
+      <div id="tm-checks"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Can we trust it?</h2><span class="muted">predicted odds vs how trades and skipped plans really ended</span></div>
+      <div id="tm-calib"></div>
+    </div>
+  </div>
+    </details>
+    <details class="bsec" data-sec="smart" data-only="memecoin">
+      <summary><b>Smart money</b><span class="muted">top wallets we follow and what their buys and sells predict</span><span class="bsec-k" id="bk-smart"></span></summary>
+      <div class="bsec-body">
+    <div id="sm-now" class="nb-now"></div>
+    <div class="news-grid">
+      <div class="card">
+        <div class="card-h"><h2>Top traders we follow</h2><span class="muted" id="sm-sub"></span></div>
+        <div id="sm-traders"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>What they're buying and selling</h2><span class="muted">live, from their wallets</span></div>
+        <div id="sm-feed"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Smart-money brain</h2><span class="muted">learns which signals move memecoin prices, and acts on them</span></div>
+      <div class="nb-grid">
+        <div><h3>What it has learned</h3><div class="muted nb-note">Average price move after each kind of signal (each result capped at +300% so one moon doesn't skew it). "Expected" blends this with a starting guess until there are 8+ examples.</div><div id="sm-learned"></div></div>
+        <div><h3>What it did and how it turned out</h3><div id="sm-tally" class="nb-tally"></div><div id="sm-actions"></div></div>
+      </div>
+    </div>
+  </div>
+    </details>
+    <details class="bsec" data-sec="news" data-only="crypto">
+      <summary><b>News brain</b><span class="muted">headlines and the economic calendar, and how prices react to them</span><span class="bsec-k" id="bk-news"></span></summary>
+      <div class="bsec-body">
+    <div id="n-strip" class="n-strip"></div>
+    <div class="card">
+      <div class="card-h"><h2>News brain</h2><span class="muted">reads every headline, learns how prices react, and acts on it</span></div>
+      <div id="nb-now" class="nb-now"></div>
+      <div class="nb-grid">
+        <div><h3>What it has learned</h3><div class="muted nb-note">Average move of the named coin vs BTC in the hour after each kind of headline. "Expected" blends this with a starting guess until there are enough examples.</div><div id="nb-learned"></div></div>
+        <div><h3>What it did and how it turned out</h3><div id="nb-tally" class="nb-tally"></div><div id="nb-actions"></div></div>
+      </div>
+    </div>
+    <div class="news-grid">
+      <div class="card">
+        <div class="card-h"><h2>Headlines</h2><span class="muted" id="n-sub"></span></div>
+        <div id="n-filter" class="chips"></div>
+        <div id="n-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Economic calendar</h2><label class="muted"><input type="checkbox" id="cal-all"> show low impact</label></div>
+        <div id="cal"></div>
+      </div>
+    </div>
+  </div>
+    </details>
+    <details class="bsec" data-sec="tracker" data-only="memecoin">
+      <summary><b>Coin tracker</b><span class="muted">what happened to every coin after it passed the safety filters</span><span class="bsec-k" id="bk-tracker"></span></summary>
+      <div class="bsec-body">
+    <div class="kpis" id="t-kpis"></div>
+    <div class="card">
+      <div class="card-h"><h2>What separates good coins from bad ones</h2><span class="muted">coins that passed the safety filters, compared 1 hour after passing</span></div>
+      <div id="t-compare"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Every coin that passed</h2><span class="muted">price and liquidity measured from the moment it passed</span></div>
+      <div id="t-filter" class="chips"></div>
+      <div id="t-list"></div>
+    </div>
+  </div>
+    </details>
+  </section>
+</main>
+<footer>Paper trading. No real funds move unless you switch a desk to live. <span id="clock"></span></footer>
+<div id="warp" class="warp" aria-hidden="true">
+  <div class="warp-core"><div class="warp-ring"></div><div class="warp-ring r2"></div><div class="warp-glyph" id="warp-glyph"></div></div>
+  <div class="warp-title" id="warp-title"></div>
+  <div class="warp-sub" id="warp-sub"></div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+<!-- sound cues (memecoins): Web Audio, no files. Browsers need a click before any sound. -->
+<div id="snd" class="snd" hidden>
+  <button id="snd-enable" class="snd-enable" title="Turn on sound cues for alerts and trades">🔊 Enable sound</button>
+  <div id="snd-panel" class="snd-panel" hidden>
+    <span class="snd-ico">🔊</span>
+    <label><input type="checkbox" id="snd-alerts"> Alerts</label>
+    <label><input type="checkbox" id="snd-trades"> Trades</label>
+    <select id="snd-desk" title="which desks' trades make a sound"></select>
+    <button id="snd-test" title="play every sound once">test</button>
+  </div>
+</div>
+<div id="toasts" class="cue-toasts"></div>
+</body>
+</html>

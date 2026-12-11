@@ -1,0 +1,17 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+*.log
+logs/
+
+# secrets and bulky local files
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+backups/
+archive/
+screenshots/
+.DS_Store
